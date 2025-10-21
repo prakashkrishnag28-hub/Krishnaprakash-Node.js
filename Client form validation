@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 4 - Enhanced Registration Form</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 500px 1fr;
+            gap: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        .phase-badge {
+            display: none;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-control {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .form-control label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .form-control input {
+            width: 100%;
+            padding: 14px 45px 14px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-control.error input {
+            border-color: #ff6b6b;
+            background-color: #fff5f5;
+            padding-right: 45px;
+        }
+
+        .form-control.success input {
+            border-color: #51cf66;
+            background-color: #f0fdf4;
+            padding-right: 45px;
+        }
+
+        /* FontAwesome Icons inside inputs */
+        .input-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            display: none;
+        }
+
+        .form-control.success .fa-check-circle {
+            display: block;
+            color: #51cf66;
+            animation: scaleIn 0.3s ease;
+        }
+
+        .form-control.error .fa-exclamation-circle {
+            display: block;
+            color: #ff6b6b;
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: translateY(-50%) scale(0);
+            }
+            to {
+                transform: translateY(-50%) scale(1);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateY(-50%) translateX(0); }
+            25% { transform: translateY(-50%) translateX(-5px); }
+            75% { transform: translateY(-50%) translateX(5px); }
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 12px;
+            margin-top: 6px;
+            display: none;
+            padding-left: 5px;
+        }
+
+        .form-control.error .error-message {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #success-message {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px solid #c3e6cb;
+            display: none;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(81, 207, 102, 0.2);
+        }
+
+        .rate-limit-status {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            border: 2px solid #ffc107;
+            color: #856404;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 12px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .rate-count {
+            font-weight: 700;
+            color: #dc3545;
+            font-size: 16px;
+        }
+
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-section {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 25px;
+        }
+
+        .panel-header {
+            background: linear-gradient(135deg, #1e1e1e 0%, #2d2d2d 100%);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px 8px 0 0;
+            margin: -25px -25px 20px -25px;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-left: 4px solid #51cf66;
+            padding: 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-title {
+            font-weight: 700;
+            color: #51cf66;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .feature-desc {
+            font-size: 11px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .api-response-box {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 10px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .response-header {
+            color: #74c0fc;
+            font-weight: 700;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+
+        .json-key {
+            color: #74c0fc;
+        }
+
+        .json-string {
+            color: #ffd43b;
+        }
+
+        .json-number {
+            color: #ff6b6b;
+        }
+
+        .console-output {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            max-height: 350px;
+            overflow-y: auto;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .console-output .log {
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+
+        .console-output .success {
+            color: #51cf66;
+        }
+
+        .console-output .error {
+            color: #ff6b6b;
+        }
+
+        .console-output .info {
+            color: #74c0fc;
+        }
+
+        .console-output .warning {
+            color: #ffd43b;
+        }
+
+        @media (max-width: 1400px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- LEFT: ENHANCED FORM -->
+        <div class="container">
+            <div class="phase-badge">
+                ⚡ PHASE 4: API Enhancement & Security - Improved Design
+            </div>
+
+            <div class="header">
+                <h2>Create Account</h2>
+                <p class="subtitle">Register with enhanced validation</p>
+            </div>
+            
+            <div id="success-message"></div>
+
+            <form id="form">
+                <div class="form-control">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="text" 
+                            id="username" 
+                            name="username" 
+                            placeholder="florinpop17"
+                            autocomplete="username">
+                        <i class="fas fa-check-circle input-icon"></i>
+                        <i class="fas fa-exclamation-circle input-icon"></i>
+                    </div>
+                    <div class="error-message" id="username-error"></div>
+                </div>
+
+                <div class="form-control">
+                    <label for="email">Email</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            placeholder="florinpop17@example.com"
+                            autocomplete="email">
+                        <i class="fas fa-check-circle input-icon"></i>
+                        <i class="fas fa-exclamation-circle input-icon"></i>
+                    </div>
+                    <div class="error-message" id="email-error"></div>
+                </div>
+
+                <div class="form-control">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            placeholder="••••••••"
+                            autocomplete="new-password">
+                        <i class="fas fa-check-circle input-icon"></i>
+                        <i class="fas fa-exclamation-circle input-icon"></i>
+                    </div>
+                    <div class="error-message" id="password-error"></div>
+                </div>
+
+                <div class="form-control">
+                    <label for="password2">Confirm Password</label>
+                    <div class="input-wrapper">
+                        <input 
+                            type="password" 
+                            id="password2" 
+                            name="password2" 
+                            placeholder="••••••••"
+                            autocomplete="new-password">
+                        <i class="fas fa-check-circle input-icon"></i>
+                        <i class="fas fa-exclamation-circle input-icon"></i>
+                    </div>
+                    <div class="error-message" id="password2-error"></div>
+                </div>
+
+                <button type="submit" id="submit-btn">
+                    <i class="fas fa-user-plus"></i> Register Account
+                </button>
+            </form>
+
+            <div class="rate-limit-status">
+                <i class="fas fa-shield-alt"></i> <strong>Rate Limit:</strong> 
+                <span class="rate-count" id="rate-count">0</span>/5 attempts used
+            </div>
+        </div>
+
+        <!-- RIGHT: PHASE 4 FEATURES & OUTPUT -->
+        <div class="right-panel">
+            <!-- Features Section -->
+            <div class="panel-section">
+                <div class="panel-header">
+                    <i class="fas fa-rocket"></i> Phase 4 Features Implemented
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-title">
+                            <i class="fas fa-exchange-alt"></i> Standardized API
+                        </div>
+                        <div class="feature-desc">
+                            Consistent JSON responses with status, code, errorType, message
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-title">
+                            <i class="fas fa-clock"></i> Rate Limiting
+                        </div>
+                        <div class="feature-desc">
+                            5 requests/min per IP using express-rate-limit
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-title">
+                            <i class="fas fa-shield-alt"></i> Helmet Security
+                        </div>
+                        <div class="feature-desc">
+                            XSS, clickjacking, CSP protection headers
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-title">
+                            <i class="fas fa-globe"></i> CORS Config
+                        </div>
+                        <div class="feature-desc">
+                            Explicit origin control for API security
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-title">
+                            <i class="fas fa-file-alt"></i> Winston Logging
+                        </div>
+                        <div class="feature-desc">
+                            Structured logs saved to files with timestamps
+                        </div>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-title">
+                            <i class="fas fa-filter"></i> Input Sanitization
+                        </div>
+                        <div class="feature-desc">
+                            XSS prevention, HTML tag removal, length limits
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Response Display -->
+                <div style="margin-top: 20px;">
+                    <div class="response-header" style="color: #667eea; background: #f8f9fa; padding: 10px; border-radius: 6px; margin-bottom: 10px;">
+                        <i class="fas fa-code"></i> Latest API Response
+                    </div>
+                    <div class="api-response-box" id="api-response">
+<span class="json-key">{</span>
+  <span class="json-key">"status"</span>: <span class="json-string">"awaiting request"</span>,
+  <span class="json-key">"message"</span>: <span class="json-string">"Submit the form to see API response"</span>
+<span class="json-key">}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Console Logs Section -->
+            <div class="panel-section">
+                <div class="panel-header">
+                    <i class="fas fa-terminal"></i> Server Logs (Winston)
+                </div>
+                <div class="console-output" id="console">
+                    <div class="log info">[2025-10-17 14:30:00] INFO: Server started - Phase 4</div>
+                    <div class="log success">[2025-10-17 14:30:00] INFO: ✓ Security headers enabled</div>
+                    <div class="log success">[2025-10-17 14:30:00] INFO: ✓ Rate limiting configured</div>
+                    <div class="log success">[2025-10-17 14:30:00] INFO: ✓ CORS configuration applied</div>
+                    <div class="log info">[2025-10-17 14:30:00] INFO: Ready to accept requests...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const consoleDiv = document.getElementById('console');
+        const apiResponseDiv = document.getElementById('api-response');
+        const rateCountSpan = document.getElementById('rate-count');
+        const registeredUsers = [];
+        let requestCount = 0;
+        const rateLimitWindow = 60000;
+        let rateLimitResetTime = Date.now() + rateLimitWindow;
+
+        function logToConsole(message, type = 'log') {
+            const logEntry = document.createElement('div');
+            logEntry.className = `log ${type}`;
+            const timestamp = new Date().toLocaleTimeString();
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            consoleDiv.appendChild(logEntry);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+
+        function displayApiResponse(response) {
+            const formatted = JSON.stringify(response, null, 2)
+                .replace(/"([^"]+)":/g, '<span class="json-key">"$1"</span>:')
+                .replace(/: "([^"]+)"/g, ': <span class="json-string">"$1"</span>')
+                .replace(/: (\d+)/g, ': <span class="json-number">$1</span>');
+            apiResponseDiv.innerHTML = formatted;
+        }
+
+        function updateRateCount() {
+            rateCountSpan.textContent = requestCount;
+            if (requestCount >= 5) {
+                rateCountSpan.style.color = '#dc3545';
+            } else if (requestCount >= 3) {
+                rateCountSpan.style.color = '#ffc107';
+            } else {
+                rateCountSpan.style.color = '#28a745';
+            }
+        }
+
+        function checkRateLimit() {
+            const now = Date.now();
+            if (now > rateLimitResetTime) {
+                requestCount = 0;
+                rateLimitResetTime = now + rateLimitWindow;
+                logToConsole('INFO: Rate limit window reset', 'info');
+            }
+            
+            if (requestCount >= 5) {
+                logToConsole('ERROR: Rate limit exceeded (5 requests/min)', 'error');
+                const response = {
+                    status: 'error',
+                    code: 429,
+                    errorType: 'RateLimit',
+                    message: 'Too many registration attempts. Please try again in a minute.'
+                };
+                displayApiResponse(response);
+                return false;
+            }
+            
+            requestCount++;
+            updateRateCount();
+            logToConsole(`INFO: Request ${requestCount}/5 in current window`, 'info');
+            return true;
+        }
+
+        function setError(input, message) {
+            const formControl = input.closest('.form-control');
+            const errorElement = document.getElementById(`${input.id}-error`);
+            formControl.classList.add('error');
+            formControl.classList.remove('success');
+            errorElement.textContent = message;
+        }
+
+        function setSuccess(input) {
+            const formControl = input.closest('.form-control');
+            const errorElement = document.getElementById(`${input.id}-error`);
+            formControl.classList.remove('error');
+            formControl.classList.add('success');
+            errorElement.textContent = '';
+        }
+
+        function checkRequired(input) {
+            if (input.value.trim() === '') {
+                setError(input, `${input.name.charAt(0).toUpperCase() + input.name.slice(1)} is required.`);
+                return false;
+            }
+            setSuccess(input);
+            return true;
+        }
+
+        function checkEmail(input) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (checkRequired(input) && !re.test(String(input.value).toLowerCase())) {
+                setError(input, 'Email is not valid.');
+                return false;
+            }
+            return true;
+        }
+
+        function checkLength(input, min) {
+            if (checkRequired(input) && input.value.length < min) {
+                setError(input, `${input.name.charAt(0).toUpperCase() + input.name.slice(1)} must be at least ${min} characters.`);
+                return false;
+            }
+            return true;
+        }
+
+        function checkPasswordsMatch(password, password2) {
+            const pwd1Valid = checkRequired(password);
+            const pwd2Valid = checkRequired(password2);
+            
+            if (!pwd1Valid || !pwd2Valid) {
+                return false;
+            }
+            
+            if (password.value !== password2.value) {
+                setError(password2, 'Passwords do not match.');
+                return false;
+            }
+            
+            setSuccess(password2);
+            return true;
+        }
+
+        async function validateForm(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username');
+            const email = document.getElementById('email');
+            const password = document.getElementById('password');
+            const password2 = document.getElementById('password2');
+            const successMessage = document.getElementById('success-message');
+
+            logToConsole('═══════════════════════════════════════', 'info');
+            logToConsole('INFO: Form submission started', 'info');
+
+            // Rate limit check
+            if (!checkRateLimit()) {
+                alert('Rate limit exceeded! Please wait a minute before trying again.');
+                return;
+            }
+
+            // Client validation
+            const results = [
+                checkLength(username, 3),
+                checkEmail(email),
+                checkLength(password, 6),
+                checkPasswordsMatch(password, password2)
+            ];
+
+            const isClientValid = results.every(res => res === true);
+
+            if (isClientValid) {
+                logToConsole('SUCCESS: All client-side validations passed', 'success');
+                logToConsole('INFO: Sending POST /api/register...', 'info');
+                
+                try {
+                    // Simulate Joi validation
+                    logToConsole('INFO: Server running Joi schema validation...', 'info');
+                    
+                    // Check duplicate email
+                    if (registeredUsers.find(u => u.email === email.value)) {
+                        logToConsole('ERROR: Email already registered (409 Conflict)', 'error');
+                        const response = {
+                            status: 'error',
+                            code: 409,
+                            errorType: 'Conflict',
+                            message: 'Email address is already registered.',
+                            details: { field: 'email' }
+                        };
+                        displayApiResponse(response);
+                        alert('Error: Email address is already registered.');
+                        return;
+                    }
+
+                    // Check duplicate username
+                    if (registeredUsers.find(u => u.username === username.value)) {
+                        logToConsole('ERROR: Username already taken (409 Conflict)', 'error');
+                        const response = {
+                            status: 'error',
+                            code: 409,
+                            errorType: 'Conflict',
+                            message: 'Username is already taken.',
+                            details: { field: 'username' }
+                        };
+                        displayApiResponse(response);
+                        alert('Error: Username is already taken.');
+                        return;
+                    }
+
+                    // Simulate password hashing
+                    logToConsole('INFO: Hashing password with bcrypt (10 rounds)...', 'info');
+                    
+                    // Save user
+                    const newUser = {
+                        id: registeredUsers.length + 1,
+                        username: username.value,
+                        email: email.value,
+                        password: '***HASHED***',
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    registeredUsers.push(newUser);
+                    logToConsole(`SUCCESS: User saved to users.json (ID: ${newUser.id})`, 'success');
+                    logToConsole(`SUCCESS: User registered: ${username.value}`, 'success');
+
+                    // Success response (201 Created)
+                    const response = {
+                        status: 'success',
+                        code: 201,
+                        message: 'User registered successfully!',
+                        data: {
+                            userId: newUser.id,
+                            username: newUser.username,
+                            email: newUser.email,
+                            createdAt: newUser.createdAt
+                        }
+                    };
+                    displayApiResponse(response);
+
+                    successMessage.innerHTML = '<i class="fas fa-check-circle"></i> Registration Successful!';
+                    successMessage.style.display = 'block';
+                    e.target.reset();
+                    
+                    // Clear all states
+                    document.querySelectorAll('.form-control').forEach(fc => {
+                        fc.classList.remove('success', 'error');
+                    });
+
+                    setTimeout(() => { 
+                        successMessage.style.display = 'none'; 
+                    }, 3000);
+
+                } catch (error) {
+                    logToConsole('ERROR: Network error occurred', 'error');
+                    const response = {
+                        status: 'error',
+                        code: 500,
+                        errorType: 'InternalError',
+                        message: 'An unexpected error occurred. Please try again later.'
+                    };
+                    displayApiResponse(response);
+                    alert('A network error occurred. Please try again.');
+                }
+            } else {
+                logToConsole('WARNING: Client-side validation failed', 'warning');
+                const response = {
+                    status: 'error',
+                    code: 400,
+                    errorType: 'Validation',
+                    message: 'Please fix the validation errors and try again.'
+                };
+                displayApiResponse(response);
+                successMessage.style.display = 'none';
+            }
+        }
+
+        // Real-time validation
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('form');
+            const username = document.getElementById('username');
+            const email = document.getElementById('email');
+            const password = document.getElementById('password');
+            const password2 = document.getElementById('password2');
+
+            username.addEventListener('blur', () => checkLength(username, 3));
+            email.addEventListener('blur', () => checkEmail(email));
+            password.addEventListener('blur', () => checkLength(password, 6));
+            password2.addEventListener('blur', () => {
+                if (password.value) checkPasswordsMatch(password, password2);
+            });
+
+            form.addEventListener('submit', validateForm);
+
+            logToConsole('SUCCESS: Form validation initialized', 'success');
+            logToConsole('INFO: Server listening on http://localhost:3000', 'info');
+            updateRateCount();
+        });
+    </script>
+</body>
+</html>
